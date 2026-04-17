@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>E-commerce Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial; margin: 0; background: #eef2f7; }
+    header { background: #1e293b; color: white; padding: 20px; text-align: center; font-size: 22px; }
+    .container { padding: 20px; }
+    .card { background: white; padding: 20px; margin-top: 15px; border-radius: 10px; }
+    input { padding: 10px; margin: 5px; width: 200px; }
+    button { padding: 10px 15px; background: #2563eb; color: white; border: none; cursor: pointer; }
+    table { width: 100%; margin-top: 10px; border-collapse: collapse; }
+    th, td { padding: 10px; border-bottom: 1px solid #ccc; text-align: center; }
+  </style>
+</head>
+<body>
+
+<header>E-commerce Dashboard</header>
+
+<div class="container">
+
+  <div class="card">
+    <h3>Add Order</h3>
+    <input id="cid" placeholder="Customer ID">
+    <input id="amount" type="number" placeholder="Amount">
+    <input id="date" type="date">
+    <button onclick="addOrder()">Add</button>
+  </div>
+
+  <div class="card">
+    <h3>Sales</h3>
+    <p>Total: <span id="total"></span></p>
+    <p>Orders: <span id="orders"></span></p>
+  </div>
+
+  <div class="card">
+    <canvas id="chart"></canvas>
+  </div>
+
+  <div class="card">
+    <h3>Customer Segmentation</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Total</th>
+          <th>Frequency</th>
+          <th>Segment</th>
+        </tr>
+      </thead>
+      <tbody id="table"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+let orders = [
+  { customerId: 'C1', amount: 1000, date: '2024-04-01' },
+  { customerId: 'C2', amount: 500, date: '2024-04-03' }
+];
+
+function render() {
+  let total = orders.reduce((s,o)=>s+o.amount,0);
+  document.getElementById('total').innerText = total;
+  document.getElementById('orders').innerText = orders.length;
+
+  let customers = {};
+  orders.forEach(o=>{
+    if(!customers[o.customerId]){
+      customers[o.customerId]={total:0,freq:0};
+    }
+    customers[o.customerId].total += o.amount;
+    customers[o.customerId].freq += 1;
+  });
+
+  let table = document.getElementById('table');
+  table.innerHTML = "";
+
+  let labels=[], data=[];
+
+  for(let id in customers){
+    let c=customers[id];
+
+    let segment="Low";
+    if(c.total>5000) segment="High";
+    else if(c.total>2000) segment="Medium";
+
+    labels.push(id);
+    data.push(c.total);
+
+    table.innerHTML += `
+      <tr>
+        <td>${id}</td>
+        <td>${c.total}</td>
+        <td>${c.freq}</td>
+        <td>${segment}</td>
+      </tr>
+    `;
+  }
+
+  new Chart(document.getElementById("chart"), {
+    type: "bar",
+    data: {
+      labels: labels,
+      datasets: [{ label: "Spend", data: data }]
+    }
+  });
+}
+
+function addOrder(){
+  let cid=document.getElementById("cid").value;
+  let amount=Number(document.getElementById("amount").value);
+  let date=document.getElementById("date").value;
+
+  if(!cid || !amount || !date){
+    alert("Enter all fields");
+    return;
+  }
+
+  orders.push({customerId:cid,amount,date});
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>
